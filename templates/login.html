@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Expense Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="form-wrapper">
+            <!-- Header -->
+            <div class="header">
+                <span class="logo">₹</span>
+                <h1 class="title">Expense Tracker</h1>
+                <p class="subtitle">Welcome back!</p>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="tabs">
+                <button class="tab-btn active">
+                    🔒 Login
+                </button>
+                <button class="tab-btn" onclick="window.location.href='/register'">
+                    ✨ Register
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" method="POST">
+                <!-- Email -->
+                <div class="form-group">
+                    <label>📧 Email Address</label>
+                    <input type="email" name="email" id="login_email" 
+                           placeholder="your@email.com" required>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label>🔐 Password</label>
+                    <input type="password" name="password" id="login_password" 
+                           placeholder="Enter your password" required>
+                </div>
+
+                <!-- Error/Success Messages -->
+                <div id="loginMessage" class="message"></div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn">
+                    Login
+                </button>
+
+                <!-- Register Link -->
+                <p class="login-link">
+                    Don't have an account? 
+                    <a href="/register">Register here</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Budget Setup - Expense Tracker</title>
+ <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+ <link rel="stylesheet" href="{{ url_for('static', filename='css/budgets.css') }}">
+</head>
+<body>
+ <!-- Sidebar -->
+ <div class="sidebar">
+ <div class="sidebar-header">
+ <span class="logo">INR</span>
+ <h2>Expense Tracker</h2>
+ </div>
+ 
+ <nav class="sidebar-nav">
+ <a href="/dashboard" class="nav-item">
+ Dashboard
+ </a>
+ <a href="/add-expense" class="nav-item">
+ Add Expense
+ </a>
+ <a href="/my-expenses" class="nav-item">
+ My Expenses
+ </a>
+ <a href="/budgets" class="nav-item active">
+ Budgets
+ </a>
+ <a href="/alerts" class="nav-item">
+ Alerts
+ </a>
+ <a href="/analysis" class="nav-item">
+ Analysis
+ </a>
+ <a href="/ml-insights" class="nav-item">
+ Insights
+ </a>
+ <a href="/profile" class="nav-item">
+ Profile
+ </a>
+ </nav>
+ </div>
+
+ <!-- Main Content -->
+ <div class="main-content">
+ <!-- Top Bar -->
+ <div class="top-bar">
+ <h1>Budget Management</h1>
+ <div class="user-info">
+ {% if user.profile_pic %}
+ <img src="{{ url_for('static', filename=user.profile_pic) }}" alt="Profile" class="user-avatar">
+ {% else %}
+ <span class="user-icon">U</span>
+ {% endif %}
+ <span class="user-name">{{ user.full_name }}</span>
+<a href="/logout" class="logout-btn">Logout</a>
+ </div>
+ </div>
+
+ <!-- Budget Content -->
+ <div class="budget-content">
+ <p class="subtitle">Allocate your budget across different categories</p>
+
+ <!-- Budget Summary Card -->
+ <div class="budget-summary">
+ <div class="summary-item">
+ <span class="summary-label">Total Budget</span>
+ <span class="summary-value total-budget">INR {{ "%.2f"|format(user.total_budget) }}</span>
+ </div>
+ <div class="summary-item">
+ <span class="summary-label">Allocated</span>
+ <span class="summary-value allocated" id="totalAllocated">INR 0.00</span>
+ </div>
+ <div class="summary-item">
+ <span class="summary-label">Remaining</span>
+ <span class="summary-value remaining" id="totalRemaining">INR {{ "%.2f"|format(user.total_budget) }}</span>
+ </div>
+ <div class="summary-item">
+ <span class="summary-label">Percentage Used</span>
+ <span class="summary-value percentage" id="percentageUsed">0%</span>
+ </div>
+ </div>
+
+ <!-- Progress Bar -->
+ <div class="progress-container">
+ <div class="progress-bar" id="progressBar"></div>
+ </div>
+
+ <!-- Message Area -->
+ <div id="budgetMessage" class="message"></div>
+
+ <!-- Budget Allocation Form -->
+ <form id="budgetForm" onsubmit="return false;">
+ <div class="categories-grid">
+ <!-- Food -->
+ <div class="category-card">
+ <div class="category-header">
+ <span class="category-icon">#</span>
+ <h3>Food</h3>
+ </div>
+ <input type="number" name="food" id="food" 
+ placeholder="Enter amount" min="0" step="0.01"
+ class="budget-input">
+ <div class="category-info">
+ <span class="info-text" id="food-info">INR 0 (0%)</span>
+ </div>
+ </div>
+
+ <!-- Transport -->
+ <div class="category-card">
+ <div class="category-header">
+ <span class="category-icon">#</span>
+ <h3>Transport</h3>
+ </div>
+ <input type="number" name="transport" id="transport" 
+ placeholder="Enter amount" min="0" step="0.01"
+ class="budget-input">
+ <div class="category-info">
+ <span class="info-text" id="transport-info">INR 0 (0%)</span>
+ </div>
+ </div>
+
+ <!-- Entertainment -->
+ <div class="category-card">
+ <div class="category-header">
+ <span class="category-icon">#</span>
+ <h3>Entertainment</h3>
+ </div>
+ <input type="number" name="entertainment" id="entertainment" 
+ placeholder="Enter amount" min="0" step="0.01"
+ class="budget-input">
+ <div class="category-info">
+ <span class="info-text" id="entertainment-info">INR 0 (0%)</span>
+ </div>
+ </div>
+
+ <!-- Bills & Utilities -->
+ <div class="category-card">
+ <div class="category-header">
+ <span class="category-icon">#</span>
+ <h3>Bills & Utilities</h3>
+ </div>
+ <input type="number" name="bills" id="bills" 
+ placeholder="Enter amount" min="0" step="0.01"
+ class="budget-input">
+ <div class="category-info">
+ <span class="info-text" id="bills-info">INR 0 (0%)</span>
+ </div>
+ </div>
+
+ <!-- Shopping -->
+ <div class="category-card">
+ <div class="category-header">
+ <span class="category-icon">#</span>
+ <h3>Shopping</h3>
+ </div>
+ <input type="number" name="shopping" id="shopping" 
+ placeholder="Enter amount" min="0" step="0.01"
+ class="budget-input">
+ <div class="category-info">
+ <span class="info-text" id="shopping-info">INR 0 (0%)</span>
+ </div>
+ </div>
+
+ <!-- Healthcare -->
+ <div class="category-card">
+ <div class="category-header">
+ <span class="category-icon">#</span>
+ <h3>Healthcare</h3>
+ </div>
+ <input type="number" name="healthcare" id="healthcare" 
+ placeholder="Enter amount" min="0" step="0.01"
+ class="budget-input">
+ <div class="category-info">
+ <span class="info-text" id="healthcare-info">INR 0 (0%)</span>
+ </div>
+ </div>
+
+ <!-- Education -->
+ <div class="category-card">
+ <div class="category-header">
+ <span class="category-icon">#</span>
+ <h3>Education</h3>
+ </div>
+ <input type="number" name="education" id="education" 
+ placeholder="Enter amount" min="0" step="0.01"
+ class="budget-input">
+ <div class="category-info">
+ <span class="info-text" id="education-info">INR 0 (0%)</span>
+ </div>
+ </div>
+
+ <!-- Miscellaneous -->
+ <div class="category-card">
+ <div class="category-header">
+ <span class="category-icon">#</span>
+ <h3>Miscellaneous</h3>
+ </div>
+ <input type="number" name="miscellaneous" id="miscellaneous" 
+ placeholder="Enter amount" min="0" step="0.01"
+ class="budget-input">
+ <div class="category-info">
+ <span class="info-text" id="miscellaneous-info">INR 0 (0%)</span>
+ </div>
+ </div>
+ </div>
+
+ <!-- Submit Button -->
+ <div class="form-actions">
+ <button type="button" id="resetBtn" class="btn-secondary">
+ Reset
+ </button>
+ <button type="button" id="submitBtn" class="btn-primary">
+ Save Budget Allocation
+ </button>
+
+ </div>
+ </form>
+
+ <!-- Current Budget Status (if exists) -->
+ {% if budgets %}
+ <div class="current-budgets">
+ <h2>Current Budget Allocation</h2>
+ <div class="budget-list">
+ {% for budget in budgets %}
+ <div class="budget-item">
+ <div class="budget-item-header">
+ <span class="budget-category">{{ budget.category_name }}</span>
+ <span class="budget-amount">INR {{ "%.2f"|format(budget.allocated_amount) }}</span>
+ </div>
+ <div class="budget-progress">
+ <div class="budget-bar" style="width: {{ (budget.spent_amount / budget.allocated_amount * 100) if budget.allocated_amount > 0 else 0 }}%"></div>
+ </div>
+ <div class="budget-details">
+ <span>Spent: INR {{ "%.2f"|format(budget.spent_amount) }}</span>
+ <span>Remaining: INR {{ "%.2f"|format(budget.allocated_amount - budget.spent_amount) }}</span>
+ </div>
+ </div>
+ {% endfor %}
+ </div>
+ </div>
+ {% endif %}
+ </div>
+ </div>
+
+ <script>
+ const totalBudget = {{ user.total_budget }};
+ </script>
+ <script src="{{ url_for('static', filename='js/budgets.js') }}"></script>
+</body>
+</html>
+

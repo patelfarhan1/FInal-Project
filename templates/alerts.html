@@ -1,0 +1,162 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Alerts - Expense Tracker</title>
+ <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+ <link rel="stylesheet" href="{{ url_for('static', filename='css/alerts.css') }}">
+</head>
+<body>
+ <!-- Sidebar -->
+ <div class="sidebar">
+ <div class="sidebar-header">
+ <span class="logo">INR</span>
+ <h2>Expense Tracker</h2>
+ </div>
+ 
+ <nav class="sidebar-nav">
+ <a href="/dashboard" class="nav-item">
+ Dashboard
+ </a>
+ <a href="/add-expense" class="nav-item">
+ Add Expense
+ </a>
+ <a href="/my-expenses" class="nav-item">
+ My Expenses
+ </a>
+ <a href="/budgets" class="nav-item">
+ Budgets
+ </a>
+ <a href="/alerts" class="nav-item active">
+ Alerts
+ </a>
+ <a href="/analysis" class="nav-item">
+ Analysis
+ </a>
+ <a href="/ml-insights" class="nav-item">
+ Insights
+ </a>
+ <a href="/profile" class="nav-item">
+ Profile
+ </a>
+ </nav>
+ </div>
+
+ <!-- Main Content -->
+ <div class="main-content">
+ <!-- Top Bar -->
+ <div class="top-bar">
+ <h1>Alerts & Notifications</h1>
+ <div class="user-info">
+ {% if user.profile_pic %}
+ <img src="{{ url_for('static', filename=user.profile_pic) }}" alt="Profile" class="user-avatar">
+ {% else %}
+ <span class="user-icon">U</span>
+ {% endif %}
+ <span class="user-name">{{ user.full_name }}</span>
+<a href="/logout" class="logout-btn">Logout</a>
+ </div>
+ </div>
+
+ <!-- Alerts Content -->
+ <div class="alerts-content">
+ <div class="alerts-header">
+ <div class="header-info">
+ <h2>Your Notifications</h2>
+ <p>Stay updated on your spending and budget status</p>
+ </div>
+ <div class="alerts-summary">
+ <div class="alert-count danger-count">
+ <span class="count-icon">!</span>
+ <div class="count-info">
+ <span class="count-number">{{ alerts|selectattr('type', 'equalto', 'danger')|list|length }}</span>
+ <span class="count-label">Critical</span>
+ </div>
+ </div>
+ <div class="alert-count warning-count">
+ <span class="count-icon">!</span>
+ <div class="count-info">
+ <span class="count-number">{{ alerts|selectattr('type', 'equalto', 'warning')|list|length }}</span>
+ <span class="count-label">Warnings</span>
+ </div>
+ </div>
+ <div class="alert-count info-count">
+ <span class="count-icon">i</span>
+ <div class="count-info">
+ <span class="count-number">{{ alerts|selectattr('type', 'equalto', 'info')|list|length }}</span>
+ <span class="count-label">Info</span>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Alerts List -->
+ {% if alerts %}
+ <div class="alerts-container">
+ {% for alert in alerts %}
+ <div class="alert-card alert-{{ alert.type }}" data-alert-id="{{ alert.id }}">
+ <div class="alert-icon">{{ alert.icon }}</div>
+ <div class="alert-body">
+ <div class="alert-header">
+ <h3 class="alert-title">{{ alert.title }}</h3>
+ <button class="dismiss-btn" onclick="dismissAlert('{{ alert.id }}')">
+ <span>x</span>
+ </button>
+ </div>
+ <p class="alert-message">{{ alert.message }}</p>
+ <div class="alert-footer">
+ <span class="alert-category">{{ alert.category }}</span>
+ <span class="alert-percentage">{{ "%.1f"|format(alert.percentage) }}%</span>
+ </div>
+ <!-- Progress Bar -->
+ <div class="alert-progress">
+ <div class="progress-bar" style="width: {{ alert.percentage if alert.percentage <= 100 else 100 }}%"></div>
+ </div>
+ </div>
+ </div>
+ {% endfor %}
+ </div>
+ {% else %}
+ <!-- Empty State -->
+ <div class="empty-alerts">
+ <div class="empty-icon">OK</div>
+ <h3>All Clear!</h3>
+ <p>You have no active alerts. Keep up the good work managing your expenses!</p>
+ </div>
+ {% endif %}
+
+ <!-- Quick Actions -->
+ <div class="quick-actions-section">
+ <h3>Quick Actions</h3>
+ <div class="quick-actions-grid">
+ <a href="/budgets" class="action-card">
+ <span class="action-icon">B</span>
+ <div class="action-info">
+ <h4>Adjust Budgets</h4>
+ <p>Update your category budgets</p>
+ </div>
+ </a>
+ <a href="/my-expenses" class="action-card">
+ <span class="action-icon">E</span>
+ <div class="action-info">
+ <h4>View Expenses</h4>
+ <p>Check your transaction history</p>
+ </div>
+ </a>
+ <a href="/analysis" class="action-card">
+ <span class="action-icon">A</span>
+ <div class="action-info">
+ <h4>View Analysis</h4>
+ <p>See detailed spending charts</p>
+ </div>
+ </a>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <script src="{{ url_for('static', filename='js/alerts.js') }}"></script>
+</body>
+</html>
+

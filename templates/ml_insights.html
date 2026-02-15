@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insights - Expense Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ml_insights.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <span class="logo">INR</span>
+            <h2>Expense Tracker</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item">Dashboard</a>
+            <a href="/add-expense" class="nav-item">Add Expense</a>
+            <a href="/my-expenses" class="nav-item">My Expenses</a>
+            <a href="/budgets" class="nav-item">Budgets</a>
+            <a href="/alerts" class="nav-item">Alerts</a>
+            <a href="/analysis" class="nav-item">Analysis</a>
+            <a href="/ml-insights" class="nav-item active">Insights</a>
+            <a href="/profile" class="nav-item">Profile</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="page-title">
+                <h1>Insights</h1>
+                <p>Past behavior analytics and future spending predictions</p>
+            </div>
+            <div class="user-info">
+                {% if user.profile_pic %}
+                <img src="{{ url_for('static', filename=user.profile_pic) }}" alt="Profile" class="user-avatar">
+                {% else %}
+                <span class="user-icon">{{ user.full_name[:1] | upper }}</span>
+                {% endif %}
+                <span class="user-name">{{ user.full_name }}</span>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </div>
+
+        <div class="insights-grid">
+            <section class="insight-card metric-card">
+                <h2>Descriptive Summary</h2>
+                <p id="insightsRange" class="muted-text">Loading date range...</p>
+                <div class="metric-grid">
+                    <article class="metric-item">
+                        <span class="metric-label">Total Spend</span>
+                        <span class="metric-value" id="descriptiveTotal">INR 0.00</span>
+                    </article>
+                    <article class="metric-item">
+                        <span class="metric-label">Transactions</span>
+                        <span class="metric-value" id="descriptiveTransactions">0</span>
+                    </article>
+                    <article class="metric-item">
+                        <span class="metric-label">Average Daily</span>
+                        <span class="metric-value" id="descriptiveAvgDaily">INR 0.00</span>
+                    </article>
+                    <article class="metric-item">
+                        <span class="metric-label">Trend</span>
+                        <span class="metric-value" id="descriptiveTrend">Stable</span>
+                    </article>
+                </div>
+            </section>
+
+            <section class="insight-card">
+                <h2>Future Spending Forecast</h2>
+                <div class="chart-container large">
+                    <canvas id="forecastChart"></canvas>
+                </div>
+                <p id="forecastSummary" class="muted-text">Preparing forecast...</p>
+            </section>
+
+            <section class="insight-card">
+                <h2>Predicted Category Mix (30 Days)</h2>
+                <div class="chart-container">
+                    <canvas id="categoryForecastChart"></canvas>
+                </div>
+                <div id="categoryForecastList" class="list-block"></div>
+            </section>
+
+            <section class="insight-card">
+                <h2>Risk and Profile</h2>
+                <div class="kv-grid">
+                    <p><strong>Budget Risk:</strong> <span id="riskLabel">-</span></p>
+                    <p><strong>Overshoot Probability:</strong> <span id="riskProb">-</span></p>
+                    <p><strong>Spending Profile:</strong> <span id="clusterLabel">-</span></p>
+                    <p><strong>Next 30 Day Forecast:</strong> <span id="predictiveNext30">INR 0.00</span></p>
+                    <p><strong>Expected Budget Gap:</strong> <span id="predictiveGap">INR 0.00</span></p>
+                    <p><strong>Suggested Category:</strong> <span id="suggestedCategory">-</span></p>
+                    <p><strong>Suggestion Confidence:</strong> <span id="suggestedConfidence">-</span></p>
+                </div>
+            </section>
+
+            <section class="insight-card">
+                <h2>Monthly Spend History</h2>
+                <div id="monthlyHistory" class="list-block"></div>
+            </section>
+
+            <section class="insight-card">
+                <h2>Top Categories</h2>
+                <div id="topCategoryList" class="list-block"></div>
+            </section>
+
+            <section class="insight-card">
+                <h2>Behavior Rules (Apriori)</h2>
+                <div class="table-wrap">
+                    <table id="rulesTable">
+                        <thead>
+                            <tr>
+                                <th>If (Antecedent)</th>
+                                <th>Then (Consequent)</th>
+                                <th>Support</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="insight-card">
+                <h2>Models Applied</h2>
+                <ul id="modelList" class="model-list"></ul>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const ML_INSIGHTS = {{ ml_insights_json | safe }};
+    </script>
+    <script src="{{ url_for('static', filename='js/ml_insights.js') }}"></script>
+</body>
+</html>

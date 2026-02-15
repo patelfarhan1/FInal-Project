@@ -1,0 +1,269 @@
+/* Expense Page Styles */
+
+.expense-content {
+    max-width: 1200px;
+}
+
+/* Budget Overview */
+.budget-overview {
+    background: #252538;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+}
+
+.budget-overview h3 {
+    color: #e0e0f0;
+    margin-bottom: 20px;
+}
+
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.budget-card {
+    background: #1e1e2e;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.budget-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.category-name {
+    color: #8b7ff4;
+    font-weight: 600;
+}
+
+.budget-remaining {
+    color: #2ed573;
+    font-weight: 600;
+}
+
+.budget-bar-container {
+    background: #2d2d44;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.budget-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2ed573 0%, #ffa502 70%, #ff4757 100%);
+    transition: width 0.3s;
+}
+
+.budget-info-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #a0a0b8;
+}
+
+.no-budget-warning {
+    text-align: center;
+    padding: 20px;
+    color: #ffa502;
+}
+
+.no-budget-warning a {
+    color: #8b7ff4;
+    text-decoration: underline;
+}
+
+/* Expense Form */
+.expense-form-container {
+    background: #252538;
+    padding: 30px;
+    border-radius: 15px;
+}
+
+.expense-form-container h3 {
+    color: #e0e0f0;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    color: #e0e0f0;
+    font-size: 14px;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px 15px;
+    background: #1e1e2e;
+    border: 2px solid #2d2d44;
+    border-radius: 8px;
+    color: #e0e0f0;
+    font-size: 14px;
+    transition: border-color 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #8b7ff4;
+}
+
+.form-group select {
+    cursor: pointer;
+}
+
+.warning-text {
+    display: block;
+    color: #ffa502;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* Budget Impact Preview */
+.budget-impact {
+    background: rgba(139, 127, 244, 0.1);
+    border: 2px solid #8b7ff4;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.budget-impact h4 {
+    color: #8b7ff4;
+    margin-bottom: 15px;
+}
+
+.impact-details p {
+    color: #e0e0f0;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.impact-percentage {
+    font-weight: 600;
+    color: #8b7ff4;
+    font-size: 16px;
+    margin-top: 10px;
+}
+
+/* Anomaly Alert */
+.anomaly-alert {
+    background: rgba(255, 71, 87, 0.1);
+    border: 2px solid #ff4757;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.anomaly-alert h4 {
+    color: #ff4757;
+    margin-bottom: 10px;
+}
+
+.anomaly-alert p {
+    color: #e0e0f0;
+    font-size: 14px;
+}
+
+/* Message */
+.message {
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    display: none;
+}
+
+.message.success {
+    background: rgba(46, 213, 115, 0.2);
+    color: #2ed573;
+    border: 1px solid #2ed573;
+    display: block;
+}
+
+.message.error {
+    background: rgba(255, 71, 87, 0.2);
+    color: #ff4757;
+    border: 1px solid #ff4757;
+    display: block;
+}
+
+.message.warning {
+    background: rgba(255, 165, 2, 0.2);
+    color: #ffa502;
+    border: 1px solid #ffa502;
+    display: block;
+}
+
+.message.info {
+    background: rgba(139, 127, 244, 0.2);
+    color: #8b7ff4;
+    border: 1px solid #8b7ff4;
+    display: block;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.btn-primary, .btn-secondary {
+    padding: 15px 40px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #8b7ff4 0%, #a996ff 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(139, 127, 244, 0.4);
+}
+
+.btn-secondary {
+    background: #2d2d44;
+    color: #a0a0b8;
+}
+
+.btn-secondary:hover {
+    background: #3d3d54;
+    color: #e0e0f0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .overview-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn-primary, .btn-secondary {
+        width: 100%;
+    }
+}

@@ -1,0 +1,151 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis - Expense Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/analysis.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <span class="logo">INR</span>
+            <h2>Expense Tracker</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item">Dashboard</a>
+            <a href="/add-expense" class="nav-item">Add Expense</a>
+            <a href="/my-expenses" class="nav-item">My Expenses</a>
+            <a href="/budgets" class="nav-item">Budgets</a>
+            <a href="/alerts" class="nav-item">Alerts</a>
+            <a href="/analysis" class="nav-item active">Analysis</a>
+            <a href="/ml-insights" class="nav-item">Insights</a>
+            <a href="/profile" class="nav-item">Profile</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="page-title">
+                <h1>Spending Analysis</h1>
+                <p>Descriptive EDA and trend analytics for your expenses</p>
+            </div>
+            <div class="user-info">
+                {% if user.profile_pic %}
+                <img src="{{ url_for('static', filename=user.profile_pic) }}" alt="Profile" class="user-avatar">
+                {% else %}
+                <span class="user-icon">{{ user.full_name[:1] | upper }}</span>
+                {% endif %}
+                <span class="user-name">{{ user.full_name }}</span>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </div>
+
+        <div class="analysis-content">
+            <div class="period-selector">
+                <button class="period-btn active" data-period="daily">Daily (30 days)</button>
+                <button class="period-btn" data-period="weekly">Weekly (12 weeks)</button>
+                <button class="period-btn" data-period="monthly">Monthly (12 months)</button>
+            </div>
+
+            <div class="charts-grid">
+                <section class="chart-card large-chart">
+                    <div class="chart-header">
+                        <h3>Spending Trend</h3>
+                        <span class="chart-subtitle">Track changes over time</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-card">
+                    <div class="chart-header">
+                        <h3>Category Breakdown</h3>
+                        <span class="chart-subtitle">Distribution by category</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-card">
+                    <div class="chart-header">
+                        <h3>Budget vs Actual</h3>
+                        <span class="chart-subtitle">Allocated budget against spend</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="budgetChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-card">
+                    <div class="chart-header">
+                        <h3>Top Spending Categories</h3>
+                        <span class="chart-subtitle">Highest impact categories</span>
+                    </div>
+                    <div class="top-categories-list" id="topCategoriesList"></div>
+                </section>
+
+                <section class="chart-card">
+                    <div class="chart-header">
+                        <h3>Daily Spending Intensity</h3>
+                        <span class="chart-subtitle">Recent spend heat profile</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="heatmapChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-card insights-card">
+                    <div class="chart-header">
+                        <h3>Smart Insights</h3>
+                        <span class="chart-subtitle">Descriptive and predictive commentary</span>
+                    </div>
+                    <div class="insights-container">
+                        <article class="insight-item">
+                            <span class="insight-badge">Pattern</span>
+                            <p id="spendingPattern">Loading spending pattern...</p>
+                        </article>
+                        <article class="insight-item">
+                            <span class="insight-badge">Prediction</span>
+                            <p id="prediction">Loading spending forecast...</p>
+                        </article>
+                        <article class="insight-item">
+                            <span class="insight-badge">Recommendation</span>
+                            <p id="recommendation">Loading recommendation...</p>
+                        </article>
+                    </div>
+                </section>
+            </div>
+
+            <div class="stats-summary">
+                <article class="stat-box">
+                    <span class="stat-label">Average Daily</span>
+                    <span class="stat-value" id="avgDaily">INR 0.00</span>
+                </article>
+                <article class="stat-box">
+                    <span class="stat-label">Average Weekly</span>
+                    <span class="stat-value" id="avgWeekly">INR 0.00</span>
+                </article>
+                <article class="stat-box">
+                    <span class="stat-label">Highest Category</span>
+                    <span class="stat-value" id="highestCategory">-</span>
+                </article>
+                <article class="stat-box">
+                    <span class="stat-label">Budget Efficiency</span>
+                    <span class="stat-value" id="budgetEfficiency">0%</span>
+                </article>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const analysisData = {{ analysis_json | safe }};
+    </script>
+    <script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+</body>
+</html>

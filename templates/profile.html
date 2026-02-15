@@ -1,0 +1,161 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Expense Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <span class="logo">INR</span>
+            <h2>Expense Tracker</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item">Dashboard</a>
+            <a href="/add-expense" class="nav-item">Add Expense</a>
+            <a href="/my-expenses" class="nav-item">My Expenses</a>
+            <a href="/budgets" class="nav-item">Budgets</a>
+            <a href="/alerts" class="nav-item">Alerts</a>
+            <a href="/analysis" class="nav-item">Analysis</a>
+            <a href="/ml-insights" class="nav-item">Insights</a>
+            <a href="/profile" class="nav-item active">Profile</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <h1>Profile Settings</h1>
+            <div class="user-info">
+                {% if user.profile_pic %}
+                <img src="{{ url_for('static', filename=user.profile_pic) }}" alt="Profile" class="user-avatar">
+                {% else %}
+                <span class="user-icon">{{ user.full_name[:1] | upper }}</span>
+                {% endif %}
+                <span class="user-name">{{ user.full_name }}</span>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </div>
+
+        <div class="profile-content">
+            <p class="subtitle">Manage account details, security credentials, and budget profile.</p>
+
+            <div class="profile-layout">
+                <div class="profile-card">
+                    <h3>Profile Photo</h3>
+                    <div class="photo-wrap">
+                        <div id="photoFallback" class="profile-photo-fallback {% if user.profile_pic %}hidden{% endif %}">
+                            {{ user.full_name[:1] | upper }}
+                        </div>
+                        <img
+                            id="photoPreview"
+                            src="{% if user.profile_pic %}{{ url_for('static', filename=user.profile_pic) }}{% endif %}"
+                            alt="Profile Photo"
+                            class="profile-photo {% if not user.profile_pic %}hidden{% endif %}"
+                            data-original-src="{% if user.profile_pic %}{{ url_for('static', filename=user.profile_pic) }}{% endif %}"
+                        >
+                    </div>
+                    <div class="photo-actions">
+                        <input type="file" id="profile_pic" name="profile_pic" accept="image/jpeg,image/png,image/jpg">
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="remove_profile_pic" name="remove_profile_pic" value="1">
+                            Remove current photo
+                        </label>
+                        <small>Accepted formats: JPG/PNG. Maximum size: 2 MB.</small>
+                    </div>
+
+                    <div class="profile-snapshot">
+                        <h4>Current Budget Snapshot</h4>
+                        <p><strong>Monthly Income:</strong> INR {{ '%.2f'|format(user.monthly_income) }}</p>
+                        <p><strong>Total Budget:</strong> INR {{ '%.2f'|format(user.total_budget) }}</p>
+                        <p><strong>Allocated:</strong> INR {{ '%.2f'|format(total_allocated) }}</p>
+                        <p><strong>Available:</strong> INR {{ '%.2f'|format(user.total_budget - total_allocated) }}</p>
+                    </div>
+                </div>
+
+                <div class="profile-card wide">
+                    <h3>Account Details</h3>
+                    <div id="profileMessage" class="message"></div>
+
+                    <form id="profileForm" method="POST" enctype="multipart/form-data">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="full_name">Full Name</label>
+                                <input type="text" id="full_name" name="full_name" value="{{ user.full_name }}" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="email">Email</label>
+                                <input type="email" id="email" name="email" value="{{ user.email }}" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="phone">Phone</label>
+                                <input type="text" id="phone" name="phone" value="{{ user.phone }}" maxlength="10" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="occupation">Occupation</label>
+                                <input type="text" id="occupation" name="occupation" value="{{ user.occupation or '' }}" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="monthly_income">Monthly Income (INR)</label>
+                                <input type="number" id="monthly_income" name="monthly_income" min="0" step="0.01" value="{{ user.monthly_income }}" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="total_budget">Total Budget (INR)</label>
+                                <input type="number" id="total_budget" name="total_budget" min="0" step="0.01" value="{{ user.total_budget }}" required>
+                                <small>Current allocated amount: INR {{ '%.2f'|format(total_allocated) }}</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="birthday">Birthday</label>
+                                <input
+                                    type="date"
+                                    id="birthday"
+                                    name="birthday"
+                                    value="{{ user.birthday.strftime('%Y-%m-%d') if user.birthday else '' }}"
+                                >
+                            </div>
+                        </div>
+
+                        <h4>Password Change (Optional)</h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="current_password">Current Password</label>
+                                <input type="password" id="current_password" name="current_password" autocomplete="current-password">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="new_password">New Password</label>
+                                <input type="password" id="new_password" name="new_password" autocomplete="new-password">
+                                <small>Use at least 8 characters with uppercase, lowercase, and a number.</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="confirm_new_password">Confirm New Password</label>
+                                <input type="password" id="confirm_new_password" name="confirm_new_password" autocomplete="new-password">
+                            </div>
+                        </div>
+
+                        <div class="action-row">
+                            <button type="submit" class="action-btn">Save Profile</button>
+                            <a href="/dashboard" class="action-btn secondary">Back to Dashboard</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const PROFILE_ALLOCATED_TOTAL = {{ total_allocated }};
+    </script>
+    <script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+</body>
+</html>

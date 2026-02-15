@@ -1,0 +1,183 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Add Expense - Expense Tracker</title>
+ <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+ <link rel="stylesheet" href="{{ url_for('static', filename='css/expense.css') }}">
+</head>
+<body>
+ <!-- Sidebar -->
+ <div class="sidebar">
+ <div class="sidebar-header">
+ <span class="logo">INR</span>
+ <h2>Expense Tracker</h2>
+ </div>
+ 
+ <nav class="sidebar-nav">
+ <a href="/dashboard" class="nav-item">
+ Dashboard
+ </a>
+ <a href="/add-expense" class="nav-item active">
+ Add Expense
+ </a>
+ <a href="/my-expenses" class="nav-item">
+ My Expenses
+ </a>
+ <a href="/budgets" class="nav-item">
+ Budgets
+ </a>
+ <a href="/alerts" class="nav-item">
+ Alerts
+ </a>
+ <a href="/analysis" class="nav-item">
+ Analysis
+ </a>
+ <a href="/ml-insights" class="nav-item">
+ Insights
+ </a>
+ <a href="/profile" class="nav-item">
+ Profile
+ </a>
+ </nav>
+ </div>
+
+ <!-- Main Content -->
+ <div class="main-content">
+ <!-- Top Bar -->
+ <div class="top-bar">
+ <h1>Add New Expense</h1>
+ <div class="user-info">
+ {% if user.profile_pic %}
+ <img src="{{ url_for('static', filename=user.profile_pic) }}" alt="Profile" class="user-avatar">
+ {% else %}
+ <span class="user-icon">U</span>
+ {% endif %}
+ <span class="user-name">{{ user.full_name }}</span>
+<a href="/logout" class="logout-btn">Logout</a>
+ </div>
+ </div>
+
+ <!-- Expense Content -->
+ <div class="expense-content">
+ <p class="subtitle">Track your spending with automatic budget checks</p>
+
+ <!-- Quick Budget Overview -->
+ <div class="budget-overview">
+ <h3>Your Budget Status</h3>
+ <div class="overview-grid">
+ {% if budgets %}
+ {% for budget in budgets %}
+ <div class="budget-card">
+ <div class="budget-header">
+ <span class="category-name">{{ budget.category_name }}</span>
+ <span class="budget-remaining">INR {{ "%.2f"|format(budget.allocated_amount - budget.spent_amount) }}</span>
+ </div>
+ <div class="budget-bar-container">
+ <div class="budget-bar-fill" style="width: {{ (budget.spent_amount / budget.allocated_amount * 100) if budget.allocated_amount > 0 else 0 }}%"></div>
+ </div>
+ <div class="budget-info-text">
+ <span>Spent: INR {{ "%.2f"|format(budget.spent_amount) }}</span>
+ <span>Budget: INR {{ "%.2f"|format(budget.allocated_amount) }}</span>
+ </div>
+ </div>
+ {% endfor %}
+ {% else %}
+ <div class="no-budget-warning">
+ <p>No budget set. <a href="/budgets">Set up your budget first</a></p>
+ </div>
+ {% endif %}
+ </div>
+ </div>
+
+ <!-- Add Expense Form -->
+ <div class="expense-form-container">
+ <h3>Enter Expense Details</h3>
+ 
+ <!-- Message Area -->
+ <div id="expenseMessage" class="message"></div>
+
+ <form id="expenseForm" onsubmit="return false;">
+ <!-- Category Selection -->
+ <div class="form-group">
+ <label for="category">Category</label>
+ <select name="category" id="category" required>
+ <option value="">Select Category</option>
+ <option value="Food">Food</option>
+ <option value="Transport">Transport</option>
+ <option value="Entertainment">Entertainment</option>
+ <option value="Bills">Bills & Utilities</option>
+ <option value="Shopping">Shopping</option>
+ <option value="Healthcare">Healthcare</option>
+ <option value="Education">Education</option>
+ <option value="Miscellaneous">Miscellaneous</option>
+ </select>
+ </div>
+
+ <!-- Amount -->
+ <div class="form-group">
+ <label for="amount">Amount (INR)</label>
+ <input type="number" name="amount" id="amount" 
+ placeholder="Enter amount" min="1" step="0.01" required>
+ <small id="amountWarning" class="warning-text"></small>
+ </div>
+
+ <!-- Description -->
+ <div class="form-group">
+ <label for="description">Description</label>
+ <input type="text" name="description" id="description" 
+ placeholder="e.g., Lunch at restaurant" required>
+ </div>
+
+ <!-- Date -->
+ <div class="form-group">
+ <label for="expense_date">Date</label>
+ <input type="date" name="expense_date" id="expense_date" required>
+ </div>
+
+ <!-- Time -->
+ <div class="form-group">
+ <label for="expense_time">Time</label>
+ <input type="time" name="expense_time" id="expense_time" required>
+ </div>
+
+ <!-- Budget Impact Preview -->
+ <div id="budgetImpact" class="budget-impact" style="display: none;">
+ <h4>Budget Impact</h4>
+ <div class="impact-details">
+ <p><strong>Category:</strong> <span id="impactCategory">-</span></p>
+ <p><strong>Current Spent:</strong> <span id="impactCurrentSpent">INR 0.00</span></p>
+ <p><strong>After This Expense:</strong> <span id="impactAfterSpent">INR 0.00</span></p>
+ <p><strong>Remaining Budget:</strong> <span id="impactRemaining">INR 0.00</span></p>
+ <p class="impact-percentage"><span id="impactPercentage">0</span>% of budget used</p>
+ </div>
+ </div>
+
+ <!-- Anomaly Alert -->
+ <div id="anomalyAlert" class="anomaly-alert" style="display: none;">
+ <h4>Unusual Expense Detected</h4>
+ <p id="anomalyMessage"></p>
+ </div>
+
+ <!-- Submit Button -->
+ <div class="form-actions">
+ <button type="button" id="clearBtn" class="btn-secondary">
+ Clear
+ </button>
+ <button type="button" id="submitExpenseBtn" class="btn-primary">
+ Add Expense
+ </button>
+ </div>
+ </form>
+ </div>
+ </div>
+ </div>
+
+ <script>
+ const budgetsData = {{ budgets_json | safe }};
+ </script>
+ <script src="{{ url_for('static', filename='js/expense.js') }}?v=1"></script>
+</body>
+</html>
+

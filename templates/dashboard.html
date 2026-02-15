@@ -1,0 +1,240 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Dashboard - Expense Tracker</title>
+ <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+</head>
+<body>
+ <!-- Sidebar -->
+ <div class="sidebar">
+ <div class="sidebar-header">
+ <span class="logo">INR</span>
+ <h2>Expense Tracker</h2>
+ </div>
+ 
+ <nav class="sidebar-nav">
+ <a href="/dashboard" class="nav-item active">
+ Dashboard
+ </a>
+ <a href="/add-expense" class="nav-item">
+ Add Expense
+ </a>
+ <a href="/my-expenses" class="nav-item">
+ My Expenses
+ </a>
+ <a href="/budgets" class="nav-item">
+ Budgets
+ </a>
+ <a href="/alerts" class="nav-item">
+ Alerts
+ </a>
+ <a href="/analysis" class="nav-item">
+ Analysis
+ </a>
+ <a href="/ml-insights" class="nav-item">
+ Insights
+ </a>
+ <a href="/profile" class="nav-item">
+ Profile
+ </a>
+ </nav>
+ </div>
+
+ <!-- Main Content -->
+ <div class="main-content">
+ <!-- Top Bar -->
+ <div class="top-bar">
+ <h1>Dashboard Overview</h1>
+ <div class="user-info">
+ {% if user.profile_pic %}
+ <img src="{{ url_for('static', filename=user.profile_pic) }}" alt="Profile" class="user-avatar">
+ {% else %}
+ <span class="user-icon">U</span>
+ {% endif %}
+ <span class="user-name">{{ user.full_name }}</span>
+<a href="/logout" class="logout-btn">Logout</a>
+ </div>
+ </div>
+
+ <!-- Dashboard Content -->
+ <div class="dashboard-content">
+ <p class="subtitle">Your financial snapshot at a glance</p>
+
+ <!-- Summary Cards -->
+ <div class="summary-cards">
+ <!-- Monthly Income Card -->
+ <div class="card card-income">
+ <div class="card-icon">INR</div>
+ <div class="card-info">
+ <h3>Monthly Income</h3>
+ <p class="amount">INR {{ "%.2f"|format(user.monthly_income) }}</p>
+ </div>
+ </div>
+
+ <!-- Total Expenses Card -->
+ <div class="card card-expenses">
+ <div class="card-icon">INR</div>
+ <div class="card-info">
+ <h3>Total Expenses</h3>
+ <p class="amount">INR {{ "%.2f"|format(analytics.total_spent) }}</p>
+ <small class="card-subtitle">{{ analytics.total_transactions }} transactions</small>
+ </div>
+ </div>
+
+ <!-- Savings Card -->
+ <div class="card card-savings">
+ <div class="card-icon">INR</div>
+ <div class="card-info">
+ <h3>Remaining Balance</h3>
+ {% set remaining = user.monthly_income - analytics.total_spent %}
+ <p class="amount {% if remaining < 0 %}negative{% endif %}">INR {{ "%.2f"|format(remaining) }}</p>
+ <small class="card-subtitle">{{ "%.1f"|format((analytics.total_spent / user.monthly_income * 100) if user.monthly_income > 0 else 0) }}% spent</small>
+ </div>
+ </div>
+
+ <!-- Total Budget Card -->
+ <div class="card card-budget">
+ <div class="card-icon">INR</div>
+ <div class="card-info">
+ <h3>Total Budget</h3>
+ <p class="amount">INR {{ "%.2f"|format(user.total_budget) }}</p>
+ {% set budget_used = (analytics.total_spent / user.total_budget * 100) if user.total_budget > 0 else 0 %}
+ <small class="card-subtitle">{{ "%.1f"|format(budget_used) }}% used</small>
+ </div>
+ </div>
+ </div>
+
+ <!-- Spending Overview Section -->
+ {% if analytics.total_transactions > 0 %}
+ <div class="spending-overview">
+ <h3>Spending Overview</h3>
+ <div class="overview-grid">
+ <div class="overview-item">
+ <span class="overview-label">Today's Spending</span>
+ <span class="overview-value">INR {{ "%.2f"|format(analytics.today_spent) }}</span>
+ </div>
+ <div class="overview-item">
+ <span class="overview-label">This Week</span>
+ <span class="overview-value">INR {{ "%.2f"|format(analytics.week_spent) }}</span>
+ </div>
+ <div class="overview-item">
+ <span class="overview-label">This Month</span>
+ <span class="overview-value">INR {{ "%.2f"|format(analytics.month_spent) }}</span>
+ </div>
+ <div class="overview-item">
+ <span class="overview-label">Budget Remaining</span>
+ {% set budget_remaining = user.total_budget - analytics.total_spent %}
+ <span class="overview-value {% if budget_remaining < 0 %}negative{% endif %}">INR {{ "%.2f"|format(budget_remaining) }}</span>
+ </div>
+ </div>
+ </div>
+
+ <!-- Top Categories -->
+ {% if analytics.top_categories %}
+ <div class="top-categories">
+ <h3>Top Spending Categories</h3>
+ <div class="categories-list">
+ {% for category, amount in analytics.top_categories[:5] %}
+ <div class="category-row">
+ <div class="category-info">
+ <span class="category-icon">{{ category[:1] }}</span>
+ <span class="category-name">{{ category }}</span>
+ </div>
+ <div class="category-amount-wrapper">
+ <span class="category-amount">INR {{ "%.2f"|format(amount) }}</span>
+ <div class="category-progress">
+ {% set category_percent = (amount / analytics.total_spent * 100) if analytics.total_spent > 0 else 0 %}
+ <div class="progress-bar" style="width: {{ category_percent }}%"></div>
+ </div>
+ </div>
+ </div>
+ {% endfor %}
+ </div>
+ </div>
+ {% endif %}
+
+ <!-- Recent Transactions -->
+ {% if transactions %}
+ <div class="recent-transactions">
+ <div class="section-header">
+ <h3>Recent Transactions</h3>
+ <a href="/my-expenses" class="view-all-link">View All </a>
+ </div>
+ <div class="transactions-list">
+ {% for transaction in transactions %}
+ <div class="transaction-item">
+ <div class="transaction-icon">{{ transaction.category[:1] }}</div>
+ <div class="transaction-details">
+ <span class="transaction-category">{{ transaction.category }}</span>
+ <span class="transaction-description">{{ transaction.description }}</span>
+ </div>
+ <div class="transaction-meta">
+ <span class="transaction-date">{{ transaction.date }}</span>
+ <span class="transaction-amount">INR {{ "%.2f"|format(transaction.amount) }}</span>
+ </div>
+ </div>
+ {% endfor %}
+ </div>
+ </div>
+ {% else %}
+ <!-- Empty State -->
+ <div class="empty-state">
+ <div class="empty-icon"></div>
+ <h3>No Expenses Yet</h3>
+ <p>Start tracking your spending by adding your first expense!</p>
+ <a href="/add-expense" class="add-expense-btn">Add First Expense</a>
+ </div>
+ {% endif %}
+ {% endif %}
+
+ <!-- Welcome Message (Show only when no transactions) -->
+ {% if analytics.total_transactions == 0 %}
+ <div class="welcome-section">
+ <h2>Welcome back, {{ user.full_name.split()[0] }}!</h2>
+ <p>Your account is set up and ready. Let's start tracking your expenses!</p>
+ <div class="quick-actions">
+ <a href="/budgets" class="action-btn">
+ Set Up Budgets
+ </a>
+ <a href="/add-expense" class="action-btn">
+ Add First Expense
+ </a>
+ </div>
+ </div>
+ {% endif %}
+
+ <!-- User Profile Info -->
+ <div class="profile-info">
+ <h3>Profile Information</h3>
+ <div class="info-grid">
+ <div class="info-item">
+ <strong>Email:</strong> {{ user.email }}
+ </div>
+ <div class="info-item">
+ <strong>Phone:</strong> {{ user.phone }}
+ </div>
+ <div class="info-item">
+ <strong>Occupation:</strong> {{ user.occupation if user.occupation else 'Not specified' }}
+ </div>
+ <div class="info-item">
+ <strong>Member Since:</strong> {{ user.created_at.strftime('%B %d, %Y') if user.created_at else 'N/A' }}
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <script>
+ // Debug info
+ console.log('Dashboard loaded');
+ console.log('Total Spent: {{ analytics.total_spent }}');
+ console.log('Total Transactions: {{ analytics.total_transactions }}');
+ console.log('Budget Used: {{ "%.1f"|format((analytics.total_spent / user.total_budget * 100) if user.total_budget > 0 else 0) }}%');
+ </script>
+</body>
+</html>
+
+
